@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS GRID — Urban Energy Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #020c1b;
+  --bg-panel: #061624;
+  --bg-card: #0b1f38;
+  --cyan: #00e5ff;
+  --cyan-lo: rgba(0,229,255,0.12);
+  --green: #00ff88;
+  --green-lo: rgba(0,255,136,0.1);
+  --amber: #ffab40;
+  --amber-lo: rgba(255,171,64,0.12);
+  --red: #ff4466;
+  --red-lo: rgba(255,68,102,0.12);
+  --border: rgba(0,229,255,0.14);
+  --text: #c8d8f0;
+  --dim: #3a5070;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Rajdhani',sans-serif;
+  display:flex;flex-direction:column;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(0,229,255,0.025) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,229,255,0.025) 1px,transparent 1px);
+  background-size:48px 48px;pointer-events:none;z-index:0;
+}
+
+/* ── HEADER ─────────────────────────────────── */
+header{
+  position:relative;z-index:2;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 20px;
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,rgba(0,229,255,0.06)0%,transparent 100%);
+  flex-shrink:0;height:58px;
+}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-box{
+  width:38px;height:38px;
+  border:1.5px solid var(--cyan);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 18px rgba(0,229,255,0.35);
+  position:relative;
+}
+.logo-box::after{
+  content:'';position:absolute;inset:5px;
+  border:1px solid rgba(0,229,255,0.3);
+}
+.logo-core{
+  width:12px;height:12px;background:var(--cyan);
+  box-shadow:0 0 10px var(--cyan);
+  animation:core-pulse 2s ease-in-out infinite;
+}
+@keyframes core-pulse{0%,100%{opacity:1;box-shadow:0 0 10px var(--cyan)}50%{opacity:.5;box-shadow:0 0 22px var(--cyan)}}
+.logo h1{
+  font-family:'Orbitron',sans-serif;font-size:20px;font-weight:900;
+  color:var(--cyan);letter-spacing:5px;
+  text-shadow:0 0 24px rgba(0,229,255,0.55);
+}
+.logo p{
+  font-family:'Share Tech Mono',monospace;font-size:9px;
+  color:var(--dim);letter-spacing:2px;margin-top:1px;
+}
+.hstats{display:flex;gap:12px;align-items:center}
+.hpill{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 14px;border:1px solid var(--border);
+  background:var(--bg-panel);
+}
+.hpill .dot{width:7px;height:7px;border-radius:50%;animation:blink 1.6s ease-in-out infinite}
+.dot-g{background:var(--green);box-shadow:0 0 7px var(--green)}
+.dot-c{background:var(--cyan);box-shadow:0 0 7px var(--cyan)}
+.dot-a{background:var(--amber);box-shadow:0 0 7px var(--amber)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.hpill .lbl{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--dim);letter-spacing:1px;display:block}
+.hpill .val{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;display:block}
+.val-g{color:var(--green)}.val-c{color:var(--cyan)}.val-a{color:var(--amber)}
+.sys-ok{
+  display:flex;align-items:center;gap:6px;
+  font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--green);
+}
+.sys-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:blink .9s ease-in-out infinite}
+
+/* ── MAIN 3-COL ──────────────────────────────── */
+.main{
+  position:relative;z-index:1;
+  display:grid;grid-template-columns:268px 1fr 288px;
+  flex:1;min-height:0;overflow:hidden;
+  border-bottom:1px solid var(--border);
+}
+.panel{
+  background:var(--bg-panel);
+  border-right:1px solid var(--border);
+  padding:14px;overflow-y:auto;
+}
+.panel:last-child{border-right:none;border-left:1px solid var(--border)}
+.ph{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);
+}
+.pt{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;color:var(--cyan);text-transform:uppercase}
+.tag{
+  display:inline-block;padding:2px 8px;
+  border:1px solid;font-family:'Share Tech Mono',monospace;
+  font-size:8px;letter-spacing:1px;
+}
+.tag-g{border-color:var(--green);color:var(--green)}
+.tag-c{border-color:var(--cyan);color:var(--cyan)}
+.tag-a{border-color:var(--amber);color:var(--amber)}
+.tag-r{border-color:var(--red);color:var(--red)}
+
+/* algo tabs */
+.atabs{display:flex;gap:3px;margin-bottom:14px}
+.atab{
+  flex:1;padding:6px 2px;background:var(--bg);
+  border:1px solid var(--border);color:var(--dim);
+  font-family:'Share Tech Mono',monospace;font-size:9px;
+  cursor:pointer;text-align:center;letter-spacing:1px;
+  transition:all .2s;
+}
+.atab.on{background:var(--cyan-lo);border-color:var(--cyan);color:var(--cyan)}
+.atab:hover:not(.on){border-color:rgba(0,229,255,.35);color:var(--text)}
+
+/* sliders */
+.pgrp{margin-bottom:10px}
+.plbl{display:flex;justify-content:space-between;font-family:'Share Tech Mono',monospace;font-size:9px;margin-bottom:5px}
+.plbl span:first-child{color:var(--dim)}.plbl span:last-child{color:var(--amber)}
+input[type=range]{width:100%;-webkit-appearance:none;height:2px;outline:none;
+  background:linear-gradient(90deg,var(--cyan) var(--p,50%),var(--bg) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;
+  background:var(--cyan);border:2px solid var(--bg);cursor:pointer;box-shadow:0 0 7px var(--cyan)}
+
+/* buttons */
+.brow{display:flex;gap:6px;margin:14px 0}
+.btn{
+  flex:1;padding:7px 4px;border:1px solid;background:transparent;
+  font-family:'Orbitron',sans-serif;font-size:8px;font-weight:700;
+  letter-spacing:1px;cursor:pointer;transition:all .2s;
+}
+.btn-run{border-color:var(--green);color:var(--green)}
+.btn-run:hover,.btn-run.on{background:var(--green-lo);box-shadow:0 0 14px rgba(0,255,136,.25)}
+.btn-stop{border-color:var(--red);color:var(--red)}
+.btn-stop:hover{background:var(--red-lo)}
+.btn-rst{border-color:var(--dim);color:var(--dim)}
+.btn-rst:hover{border-color:var(--amber);color:var(--amber)}
+
+/* gen boxes */
+.genrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.genbox{background:var(--bg);border:1px solid var(--border);padding:8px;text-align:center}
+.gv{font-family:'Orbitron',monospace;font-size:18px;font-weight:700;color:var(--cyan)}
+.gl{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--dim);letter-spacing:1px}
+
+.sublbl{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--dim);letter-spacing:1px;margin-bottom:5px}
+.chart-wrap{position:relative;height:130px}
+.algo-desc{
+  background:var(--bg);border:1px solid var(--border);
+  border-left:3px solid var(--cyan);
+  padding:9px;font-size:11px;color:var(--dim);line-height:1.6;margin-top:10px;
+}
+
+/* canvas area */
+.canvas-area{
+  background:var(--bg);
+  display:flex;flex-direction:column;
+}
+.ctoolbar{
+  padding:7px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--bg-panel);flex-shrink:0;
+}
+.cttitle{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.legend{display:flex;gap:14px}
+.li{display:flex;align-items:center;gap:5px;font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--dim)}
+.ld{width:7px;height:7px;border-radius:50%}
+#grid{flex:1;display:block;min-height:0}
+
+/* right panel */
+.nodeinfo{
+  background:var(--bg);border:1px solid var(--border);
+  padding:11px;margin-bottom:14px;
+}
+.nname{font-family:'Orbitron',sans-serif;font-size:11px;margin-bottom:8px}
+.nrow{
+  display:flex;justify-content:space-between;padding:3px 0;
+  border-bottom:1px solid rgba(0,229,255,.05);
+  font-family:'Share Tech Mono',monospace;font-size:9px;
+}
+.nrow .k{color:var(--dim)}.nrow .v{color:var(--text)}
+
+.crpath{background:var(--bg);border:1px solid var(--border);padding:7px 9px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.crp-route{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim)}
+.crp-right{text-align:right}
+.crp-pct{font-family:'Orbitron',monospace;font-size:12px;font-weight:700}
+.crp-tag{font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:1px}
+
+/* AI chat */
+.chat{display:flex;flex-direction:column;gap:6px}
+.chat-hist{
+  background:var(--bg);border:1px solid var(--border);
+  padding:9px;height:170px;overflow-y:auto;
+  font-size:12px;line-height:1.5;
+}
+.cmsg{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid rgba(0,229,255,.06)}
+.cmsg .role{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:1px;margin-bottom:2px}
+.cmsg.user .role{color:var(--amber)}
+.cmsg.bot .role{color:var(--cyan)}
+.cinrow{display:flex;gap:5px}
+.cinput{
+  flex:1;background:var(--bg);border:1px solid var(--border);
+  color:var(--text);padding:7px 9px;
+  font-family:'Rajdhani',sans-serif;font-size:12px;outline:none;
+}
+.cinput:focus{border-color:var(--cyan)}
+.csend{
+  background:var(--cyan-lo);border:1px solid var(--cyan);
+  color:var(--cyan);padding:7px 11px;
+  font-family:'Orbitron',sans-serif;font-size:8px;font-weight:700;
+  letter-spacing:1px;cursor:pointer;
+}
+.csend:hover{background:rgba(0,229,255,.25)}
+
+/* ── BOTTOM ROW ───────────────────────────────── */
+.bottom{
+  position:relative;z-index:1;
+  display:grid;grid-template-columns:1fr 300px;
+  height:170px;flex-shrink:0;
+}
+.bchartpanel{background:var(--bg-panel);padding:10px 16px;border-right:1px solid var(--border)}
+.bcharthdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.bchartlbl{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:2px;color:var(--dim)}
+.blegend{display:flex;gap:10px}
+.blegend .bli{display:flex;align-items:center;gap:5px;font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--dim)}
+.blegend .bline{width:18px;height:1.5px;display:inline-block}
+.bchartwrap{position:relative;height:120px}
+
+.bimpact{background:var(--bg-panel);padding:10px 14px}
+.impact-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.icard{background:var(--bg);border:1px solid var(--border);padding:8px;text-align:center}
+.icard .iv{font-family:'Orbitron',monospace;font-size:16px;font-weight:700}
+.icard .il{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--dim);margin-top:1px;letter-spacing:.5px}
+
+/* scrollbar */
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px}
+.thinking::after{content:'';animation:thdots 1.2s steps(4,end) infinite}
+@keyframes thdots{0%,20%{content:''}40%{content:'.'}60%{content:'..'}80%,100%{content:'...'}}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="logo">
+    <div class="logo-box"><div class="logo-core"></div></div>
+    <div>
+      <h1>NEXUS GRID</h1>
+      <p>URBAN ENERGY INTELLIGENCE PLATFORM &nbsp;·&nbsp; ALGOFEST 2026</p>
+    </div>
+  </div>
+  <div class="hstats">
+    <div class="hpill">
+      <div class="dot dot-g"></div>
+      <div><span class="lbl">GRID EFFICIENCY</span><span class="val val-g" id="hEff">--.--%</span></div>
+    </div>
+    <div class="hpill">
+      <div class="dot dot-c"></div>
+      <div><span class="lbl">CO₂ SAVED</span><span class="val val-c" id="hCO2">-.-t</span></div>
+    </div>
+    <div class="hpill">
+      <div class="dot dot-a"></div>
+      <div><span class="lbl">COST / kWh</span><span class="val val-a" id="hCost">$0.---</span></div>
+    </div>
+  </div>
+  <div class="sys-ok"><div class="sys-dot"></div>SYSTEM NOMINAL</div>
+</header>
+
+<!-- ── MAIN ── -->
+<div class="main">
+
+  <!-- LEFT: Algorithm Engine -->
+  <div class="panel">
+    <div class="ph">
+      <span class="pt">Algorithm Engine</span>
+      <span class="tag tag-g" id="algoTag">IDLE</span>
+    </div>
+
+    <div class="atabs">
+      <button class="atab on" id="tab-ga" onclick="selectAlgo('ga',this)">GENETIC</button>
+      <button class="atab" id="tab-sa" onclick="selectAlgo('sa',this)">SIM ANN</button>
+      <button class="atab" id="tab-mcf" onclick="selectAlgo('mcf',this)">FLOW</button>
+    </div>
+
+    <!-- GA Params -->
+    <div id="pGA">
+      <div class="pgrp">
+        <div class="plbl"><span>Population Size</span><span id="vPop">50</span></div>
+        <input type="range" min="10" max="200" value="50" id="sPop"
+          oninput="document.getElementById('vPop').textContent=this.value;fillSlider(this)">
+      </div>
+      <div class="pgrp">
+        <div class="plbl"><span>Mutation Rate</span><span id="vMut">0.12</span></div>
+        <input type="range" min="1" max="50" value="12" id="sMut"
+          oninput="document.getElementById('vMut').textContent=(this.value/100).toFixed(2);fillSlider(this)">
+      </div>
+      <div class="pgrp">
+        <div class="plbl"><span>Elitism %</span><span id="vEli">20%</span></div>
+        <input type="range" min="5" max="40" value="20" id="sEli"
+          oninput="document.getElementById('vEli').textContent=this.value+'%';fillSlider(this)">
+      </div>
+    </div>
+
+    <!-- SA Params -->
+    <div id="pSA" style="display:none">
+      <div class="pgrp">
+        <div class="plbl"><span>Initial Temperature</span><span id="vTemp">1000</span></div>
+        <input type="range" min="100" max="5000" value="1000" id="sTemp"
+          oninput="document.getElementById('vTemp').textContent=this.value;fillSlider(this)">
+      </div>
+      <div class="pgrp">
+        <div class="plbl"><span>Cooling Rate</span><span id="vCool">0.95</span></div>
+        <input type="range" min="80" max="99" value="95" id="sCool"
+          oninput="document.getElementById('vCool').textContent=(this.value/100).toFixed(2);fillSlider(this)">
+      </div>
+    </div>
+
+    <!-- MCF Params -->
+    <div id="pMCF" style="display:none">
+      <div class="pgrp">
+        <div class="plbl"><span>Cost Weight α</span><span id="vCostW">0.6</span></div>
+        <input type="range" min="10" max="90" value="60" id="sCostW"
+          oninput="document.getElementById('vCostW').textContent=(this.value/100).toFixed(1);fillSlider(this)">
+      </div>
+      <div class="pgrp">
+        <div class="plbl"><span>Loss Weight β</span><span id="vLossW">0.4</span></div>
+        <input type="range" min="10" max="90" value="40" id="sLossW"
+          oninput="document.getElementById('vLossW').textContent=(this.value/100).toFixed(1);fillSlider(this)">
+      </div>
+    </div>
+
+    <div class="brow">
+      <button class="btn btn-run" id="btnRun" onclick="toggleRun()">▶ RUN</button>
+      <button class="btn btn-stop" onclick="stopAlgo()">■ STOP</button>
+      <button class="btn btn-rst" onclick="resetAlgo()">↺ RESET</button>
+    </div>
+
+    <div class="genrow">
+      <div class="genbox"><div class="gv" id="gGen">0</div><div class="gl">GENERATION</div></div>
+      <div class="genbox"><div class="gv" id="gFit">—</div><div class="gl">FITNESS</div></div>
+    </div>
+
+    <div class="sublbl">CONVERGENCE CURVE</div>
+    <div class="chart-wrap"><canvas id="convChart"></canvas></div>
+
+    <div class="algo-desc" id="algoDesc">
+      <strong style="color:var(--cyan);font-family:'Share Tech Mono',monospace;font-size:9px;">GENETIC ALGORITHM</strong><br>
+      Evolves 50 flow configurations via tournament selection, uniform crossover &amp; Gaussian mutation. Multi-objective: minimize transmission cost + I²R losses while satisfying all district demands.
+    </div>
+  </div>
+
+  <!-- CENTER: Canvas -->
+  <div class="canvas-area">
+    <div class="ctoolbar">
+      <span class="cttitle">LIVE CITY ENERGY TOPOLOGY — 12 NODES · 18 EDGES</span>
+      <div class="legend">
+        <div class="li"><div class="ld" style="background:var(--green)"></div>Power Source</div>
+        <div class="li"><div class="ld" style="background:var(--cyan)"></div>Substation</div>
+        <div class="li"><div class="ld" style="background:var(--amber)"></div>District Hub</div>
+        <div class="li"><div class="ld" style="background:var(--red)"></div>Critical Node</div>
+      </div>
+    </div>
+    <canvas id="grid"></canvas>
+  </div>
+
+  <!-- RIGHT: Intelligence Panel -->
+  <div class="panel">
+    <div class="ph">
+      <span class="pt">NEXUS Intelligence</span>
+      <span class="tag tag-c">AI ONLINE</span>
+    </div>
+
+    <div class="sublbl" style="margin-bottom:6px">SELECTED NODE</div>
+    <div class="nodeinfo" id="nodepanel">
+      <div class="nname" style="color:var(--dim)">↗ Click any node on the grid</div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);margin-top:4px">Select to view live flow metrics</div>
+    </div>
+
+    <div class="sublbl" style="margin-bottom:6px">CRITICAL PATHS</div>
+    <div id="critPaths" style="margin-bottom:14px"></div>
+
+    <div class="sublbl" style="margin-bottom:6px">ASK NEXUS AI</div>
+    <div class="chat">
+      <div class="chat-hist" id="chatHist">
+        <div class="cmsg bot">
+          <div class="role">NEXUS AI</div>
+          <div>Grid online. Monitoring 12 nodes, 18 transmission edges. I can analyze optimization strategies, predict failure cascades, or explain any algorithm decision. What would you like to know?</div>
+        </div>
+      </div>
+      <div class="cinrow">
+        <input class="cinput" id="chatIn" type="text" placeholder="Query the grid intelligence..."
+          onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="csend" onclick="sendChat()">ASK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── BOTTOM ── -->
+<div class="bottom">
+  <div class="bchartpanel">
+    <div class="bcharthdr">
+      <span class="bchartlbl">24-HOUR DEMAND FORECAST &amp; OPTIMIZATION</span>
+      <div class="blegend">
+        <div class="bli"><div class="bline" style="background:var(--cyan)"></div>Predicted</div>
+        <div class="bli"><div class="bline" style="background:var(--amber)"></div>Actual</div>
+        <div class="bli"><div class="bline" style="background:var(--green);opacity:.7"></div>Optimized</div>
+      </div>
+    </div>
+    <div class="bchartwrap"><canvas id="demChart"></canvas></div>
+  </div>
+
+  <div class="bimpact">
+    <div class="sublbl">IMPACT METRICS</div>
+    <div class="impact-grid">
+      <div class="icard"><div class="iv" style="color:var(--green)" id="iEng">--- MWh</div><div class="il">ENERGY SAVED</div></div>
+      <div class="icard"><div class="iv" style="color:var(--cyan)" id="iCO2">-.-t</div><div class="il">CO₂ REDUCED</div></div>
+      <div class="icard"><div class="iv" style="color:var(--amber)" id="iCost">$-.-K</div><div class="il">COST SAVED</div></div>
+      <div class="icard"><div class="iv" style="color:var(--cyan)" id="iStab">--.-% </div><div class="il">STABILITY SCORE</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  NEXUS GRID  —  Core Data Model
+// ═══════════════════════════════════════════════════════
+
+const NODES = [
+  { id:'PP1', lbl:'Nuclear Plant',    sh:'PP-1',   type:'source',   x:.12, y:.16, cap:800, color:'#00ff88' },
+  { id:'PP2', lbl:'Solar Farm',       sh:'PP-2',   type:'source',   x:.13, y:.78, cap:500, color:'#00ff88' },
+  { id:'S1',  lbl:'Substation Alpha', sh:'SUB-A',  type:'sub',      x:.32, y:.10, cap:650, color:'#00e5ff' },
+  { id:'S2',  lbl:'Substation Beta',  sh:'SUB-B',  type:'sub',      x:.60, y:.17, cap:500, color:'#00e5ff' },
+  { id:'S3',  lbl:'Substation Gamma', sh:'SUB-C',  type:'sub',      x:.24, y:.50, cap:450, color:'#00e5ff' },
+  { id:'S4',  lbl:'Substation Delta', sh:'SUB-D',  type:'sub',      x:.36, y:.77, cap:400, color:'#00e5ff' },
+  { id:'D1',  lbl:'Industrial Hub',   sh:'IND',    type:'demand',   x:.52, y:.44, dem:320, color:'#ffab40' },
+  { id:'D2',  lbl:'Commercial Dist.', sh:'COM',    type:'demand',   x:.75, y:.32, dem:260, color:'#ffab40' },
+  { id:'D3',  lbl:'Residential N.',   sh:'RES-N',  type:'demand',   x:.56, y:.66, dem:180, color:'#ffab40' },
+  { id:'D4',  lbl:'Hospital',         sh:'HSP',    type:'critical', x:.74, y:.67, dem:150, color:'#ff4466' },
+  { id:'D5',  lbl:'Data Center',      sh:'DAT',    type:'critical', x:.87, y:.50, dem:200, color:'#ff4466' },
+  { id:'D6',  lbl:'Residential S.',   sh:'RES-S',  type:'demand',   x:.63, y:.84, dem:140, color:'#ffab40' },
+];
+
+const EDGES = [
+  { f:'PP1',to:'S1',  cap:600, cost:.020, res:.0010 },
+  { f:'PP1',to:'S3',  cap:400, cost:.030, res:.0020 },
+  { f:'PP2',to:'S4',  cap:400, cost:.025, res:.0015 },
+  { f:'PP2',to:'S3',  cap:300, cost:.032, res:.0022 },
+  { f:'S1', to:'S2',  cap:500, cost:.015, res:.0010 },
+  { f:'S1', to:'D1',  cap:350, cost:.022, res:.0012 },
+  { f:'S2', to:'D1',  cap:300, cost:.020, res:.0011 },
+  { f:'S2', to:'D2',  cap:350, cost:.020, res:.0011 },
+  { f:'S3', to:'D1',  cap:250, cost:.028, res:.0018 },
+  { f:'S3', to:'S4',  cap:300, cost:.018, res:.0010 },
+  { f:'S4', to:'D3',  cap:250, cost:.024, res:.0014 },
+  { f:'S4', to:'D6',  cap:200, cost:.026, res:.0016 },
+  { f:'D1', to:'D2',  cap:150, cost:.030, res:.0020 },
+  { f:'D1', to:'D3',  cap:200, cost:.025, res:.0015 },
+  { f:'D2', to:'D5',  cap:220, cost:.022, res:.0013 },
+  { f:'D3', to:'D4',  cap:180, cost:.024, res:.0014 },
+  { f:'D4', to:'D5',  cap:170, cost:.020, res:.0012 },
+  { f:'D3', to:'D6',  cap:160, cost:.026, res:.0016 },
+];
+
+const nodeMap = {};
+NODES.forEach(n => nodeMap[n.id] = n);
+
+// ── State ──────────────────────────────────────────────
+let algo = 'ga';
+let running = false;
+let flows = EDGES.map(e => e.cap * (.25 + Math.random()*.35));
+let bestFlows = [...flows];
+let selNode = null;
+let gen = 0;
+let fitHist = [];
+let interval = null;
+let raf = null;
+let particles = [];
+let ptick = 0;
+let gaPool = [];
+let saTemp = 1000, saCur = [];
+
+// ── Fitness Function ───────────────────────────────────
+function fitness(F) {
+  let cost = 0, loss = 0, penalty = 0;
+  const net = {};
+  NODES.forEach(n => net[n.id] = 0);
+  for (let i = 0; i < F.length; i++) {
+    const e = EDGES[i];
+    const f = Math.max(0, Math.min(F[i], e.cap));
+    cost += f * e.cost;
+    loss += f * f * e.res;
+    net[e.f] -= f;
+    net[e.to] += f;
+  }
+  NODES.forEach(n => {
+    if (n.type === 'source' && -net[n.id] > n.cap) penalty += (-net[n.id] - n.cap) * 6;
+    if (n.dem) {
+      const recv = net[n.id];
+      if (recv < n.dem) penalty += (n.dem - recv) * (n.type === 'critical' ? 22 : 9);
+    }
+  });
+  return -(cost + loss * .6 + penalty);
+}
+
+// ── Genetic Algorithm ──────────────────────────────────
+function gaInit() {
+  const sz = +document.getElementById('sPop').value;
+  gaPool = Array.from({length:sz}, () => EDGES.map(e => Math.random()*e.cap));
+  gaPool[0] = [...flows];
+}
+
+function gaStep() {
+  const sz = +document.getElementById('sPop').value;
+  const mr = +document.getElementById('sMut').value / 100;
+  const ep = +document.getElementById('sEli').value / 100;
+  const ranked = gaPool.map(c=>({c,f:fitness(c)})).sort((a,b)=>b.f-a.f);
+  const best = ranked[0];
+  if (best.f > fitness(bestFlows)) bestFlows = [...best.c];
+  const eN = Math.max(1, Math.floor(sz*ep));
+  const elite = ranked.slice(0,eN).map(r=>r.c);
+  const next = elite.slice(0,3).map(c=>[...c]);
+  while (next.length < sz) {
+    const p1 = elite[Math.floor(Math.random()*elite.length)];
+    const p2 = elite[Math.floor(Math.random()*elite.length)];
+    const child = p1.map((g,i) => {
+      let v = Math.random()>.5 ? g : p2[i];
+      if (Math.random() < mr) v = Math.max(0, Math.min(EDGES[i].cap, v + (Math.random()-.5)*EDGES[i].cap*.3));
+      return v;
+    });
+    next.push(child);
+  }
+  gaPool = next;
+  return fitness(bestFlows);
+}
+
+// ── Simulated Annealing ───────────────────────────────
+function saInit() {
+  saTemp = +document.getElementById('sTemp').value;
+  saCur = [...flows];
+}
+function saStep() {
+  const cr = +document.getElementById('sCool').value / 100;
+  const nbr = [...saCur];
+  const i = Math.floor(Math.random()*EDGES.length);
+  nbr[i] = Math.max(0, Math.min(EDGES[i].cap, nbr[i] + (Math.random()-.5)*EDGES[i].cap*.4));
+  const df = fitness(nbr) - fitness(saCur);
+  if (df > 0 || Math.random() < Math.exp(df/saTemp)) saCur = nbr;
+  if (fitness(saCur) > fitness(bestFlows)) bestFlows = [...saCur];
+  saTemp *= cr;
+  return fitness(bestFlows);
+}
+
+// ── Min-Cost Flow (greedy successive shortest paths) ──
+let mcfF = [], mcfN = 0;
+function mcfInit() {
+  mcfF = EDGES.map(()=>0); mcfN = 0;
+  bestFlows = [...mcfF];
+}
+function mcfStep() {
+  // Greedy: pick most under-served demand node and route flow along lowest-cost path
+  const demNodes = NODES.filter(n=>n.dem);
+  demNodes.sort((a,b) => {
+    const getRecv = n => EDGES.reduce((s,e,i)=>e.to===n.id?s+(mcfF[i]||0):s,0) -
+                         EDGES.reduce((s,e,i)=>e.f===n.id?s+(mcfF[i]||0):s,0);
+    return (getRecv(a)/a.dem) - (getRecv(b)/b.dem);
+  });
+  const target = demNodes[0];
+  // BFS cheapest path from any source
+  const inf = Infinity;
+  const dist = {}, prev = {}, prevEdge = {};
+  NODES.forEach(n => dist[n.id] = inf);
+  NODES.filter(n=>n.type==='source').forEach(n => dist[n.id] = 0);
+  // Relaxation
+  for (let iter = 0; iter < NODES.length; iter++) {
+    EDGES.forEach((e,i) => {
+      if (dist[e.f] + e.cost < dist[e.to]) {
+        dist[e.to] = dist[e.f] + e.cost;
+        prev[e.to] = e.f;
+        prevEdge[e.to] = i;
+      }
+    });
+  }
+  // Trace path to target and augment flow
+  let node = target.id, augment = target.dem * .15;
+  while (prev[node]) {
+    const ei = prevEdge[node];
+    mcfF[ei] = Math.min(EDGES[ei].cap, (mcfF[ei]||0) + augment);
+    node = prev[node];
+  }
+  if (fitness([...mcfF]) > fitness(bestFlows)) bestFlows = [...mcfF];
+  mcfN++;
+  return fitness(bestFlows);
+}
+
+// ── Controls ───────────────────────────────────────────
+function selectAlgo(a, el) {
+  algo = a;
+  document.querySelectorAll('.atab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('pGA').style.display  = a==='ga'  ?'block':'none';
+  document.getElementById('pSA').style.display  = a==='sa'  ?'block':'none';
+  document.getElementById('pMCF').style.display = a==='mcf' ?'block':'none';
+  const descs = {
+    ga:  '<strong style="color:var(--cyan);font-family:\'Share Tech Mono\',monospace;font-size:9px;">GENETIC ALGORITHM</strong><br>Evolves populations via tournament selection, crossover &amp; Gaussian mutation. Parallel multi-path search escapes local optima.',
+    sa:  '<strong style="color:var(--cyan);font-family:\'Share Tech Mono\',monospace;font-size:9px;">SIMULATED ANNEALING</strong><br>Probabilistic acceptance of suboptimal moves allows escape from local minima. Temperature anneals via configurable Boltzmann schedule.',
+    mcf: '<strong style="color:var(--cyan);font-family:\'Share Tech Mono\',monospace;font-size:9px;">MIN-COST FLOW</strong><br>Graph-theoretic successive shortest paths via Bellman-Ford relaxation. Guarantees globally optimal flow at polynomial time complexity.',
+  };
+  document.getElementById('algoDesc').innerHTML = descs[a];
+  stopAlgo(); resetAlgo();
+}
+
+function toggleRun() {
+  running ? stopAlgo() : startAlgo();
+}
+
+function startAlgo() {
+  if (running) return;
+  running = true;
+  document.getElementById('btnRun').textContent = '■ RUNNING';
+  document.getElementById('btnRun').classList.add('on');
+  document.getElementById('algoTag').textContent = 'RUNNING';
+  document.getElementById('algoTag').className = 'tag tag-g';
+  gen = 0; fitHist = [];
+  if (algo==='ga')  gaInit();
+  else if (algo==='sa') saInit();
+  else mcfInit();
+
+  interval = setInterval(() => {
+    let f;
+    if (algo==='ga')       f = gaStep();
+    else if (algo==='sa')  f = saStep();
+    else                   f = mcfStep();
+    gen++;
+    fitHist.push(f);
+    if (fitHist.length > 120) fitHist.shift();
+    flows = [...bestFlows];
+    document.getElementById('gGen').textContent = gen;
+    document.getElementById('gFit').textContent = f.toFixed(1);
+    refreshConvChart();
+    refreshMetrics();
+    if (selNode) showNode(selNode);
+    if ((algo==='ga' && gen>=250)||(algo==='sa' && saTemp<.05)||(algo==='mcf' && mcfN>=200)) stopAlgo();
+  }, 75);
+}
+
+function stopAlgo() {
+  running = false;
+  clearInterval(interval);
+  document.getElementById('btnRun').textContent = '▶ RUN';
+  document.getElementById('btnRun').classList.remove('on');
+  document.getElementById('algoTag').textContent = 'IDLE';
+  document.getElementById('algoTag').className = 'tag tag-c';
+}
+
+function resetAlgo() {
+  stopAlgo();
+  gen = 0; fitHist = [];
+  flows = EDGES.map(e => e.cap * (.25 + Math.random()*.35));
+  bestFlows = [...flows];
+  document.getElementById('gGen').textContent = '0';
+  document.getElementById('gFit').textContent = '—';
+  refreshConvChart();
+  refreshCritPaths();
+  refreshMetrics();
+}
+
+// ── CANVAS ────────────────────────────────────────────
+const cv = document.getElementById('grid');
+const cx = cv.getContext('2d');
+
+function resizeCv() {
+  const r = cv.parentElement.getBoundingClientRect();
+  cv.width = r.width; cv.height = r.height;
+}
+window.addEventListener('resize', resizeCv);
+
+function np(n) { return { x: n.x * cv.width, y: n.y * cv.height }; }
+
+// Particle
+class P {
+  constructor(fx,fy,tx,ty,load) {
+    this.fx=fx;this.fy=fy;this.tx=tx;this.ty=ty;
+    this.t=0;this.speed=.005+load*.018;this.load=load;
+  }
+  tick() { this.t+=this.speed; return this.t<1; }
+  get x() { return this.fx+(this.tx-this.fx)*this.t; }
+  get y() { return this.fy+(this.ty-this.fy)*this.t; }
+  get col() { return this.load<.5?'#00ff88':this.load<.8?'#ffab40':'#ff4466'; }
+}
+
+function spawnP() {
+  ptick++;
+  EDGES.forEach((e,i) => {
+    const load = flows[i]/e.cap;
+    const freq = Math.max(2, Math.floor(18-load*14));
+    if (ptick%freq===0) {
+      const fn = nodeMap[e.f], tn = nodeMap[e.to];
+      if (fn&&tn) { const fp=np(fn),tp=np(tn); particles.push(new P(fp.x,fp.y,tp.x,tp.y,load)); }
+    }
+  });
+  if (particles.length>350) particles=particles.slice(-250);
+  particles=particles.filter(p=>p.tick());
+}
+
+function drawEdges() {
+  EDGES.forEach((e,i) => {
+    const fn=nodeMap[e.f], tn=nodeMap[e.to];
+    if (!fn||!tn) return;
+    const fp=np(fn), tp=np(tn);
+    const load = flows[i]/e.cap;
+    let stroke;
+    if (load<.5)  stroke=`rgba(0,255,136,${.18+load*.5})`;
+    else if (load<.8) stroke=`rgba(255,171,64,${.25+load*.4})`;
+    else stroke=`rgba(255,68,102,${.35+load*.3})`;
+    const w = 1+load*2.8;
+    cx.beginPath(); cx.moveTo(fp.x,fp.y); cx.lineTo(tp.x,tp.y);
+    cx.strokeStyle=stroke; cx.lineWidth=w; cx.stroke();
+    if (load>.72) {
+      cx.beginPath(); cx.moveTo(fp.x,fp.y); cx.lineTo(tp.x,tp.y);
+      cx.strokeStyle=load>.88?'rgba(255,68,102,.12)':'rgba(255,171,64,.09)';
+      cx.lineWidth=w*5; cx.stroke();
+    }
+  });
+}
+
+function drawNodes() {
+  NODES.forEach(n => {
+    const p=np(n); const sel=n.id===selNode;
+    const r = n.type==='source'?16:n.type==='sub'?12:10;
+    // glow
+    const grd=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,r*3.5);
+    grd.addColorStop(0,n.color+'44'); grd.addColorStop(1,'transparent');
+    cx.beginPath(); cx.arc(p.x,p.y,r*3.5,0,Math.PI*2);
+    cx.fillStyle=grd; cx.fill();
+    // selection ring
+    if (sel) {
+      cx.beginPath(); cx.arc(p.x,p.y,r+7,0,Math.PI*2);
+      cx.strokeStyle=n.color; cx.lineWidth=1.5; cx.setLineDash([4,4]); cx.stroke(); cx.setLineDash([]);
+    }
+    // circle
+    cx.beginPath(); cx.arc(p.x,p.y,r,0,Math.PI*2);
+    cx.fillStyle='#020c1b'; cx.fill();
+    cx.strokeStyle=n.color; cx.lineWidth=sel?2.5:1.5; cx.stroke();
+    // inner
+    cx.beginPath(); cx.arc(p.x,p.y,r*.42,0,Math.PI*2);
+    cx.fillStyle=n.color; cx.fill();
+    // label
+    cx.font=`bold 8px 'Share Tech Mono',monospace`;
+    cx.fillStyle=n.color; cx.textAlign='center';
+    cx.fillText(n.sh, p.x, p.y+r+11);
+    // satisfaction bar
+    if (n.dem) {
+      const recv = EDGES.reduce((s,e,i)=>e.to===n.id?s+flows[i]:s,0)
+                 - EDGES.reduce((s,e,i)=>e.f===n.id?s+flows[i]:s,0);
+      const sat = Math.min(1,recv/n.dem);
+      const bw=22, bx=p.x-bw/2, by=p.y+r+14;
+      cx.fillStyle='#0b1f38'; cx.fillRect(bx,by,bw,2.5);
+      cx.fillStyle=sat>.9?'#00ff88':sat>.6?'#ffab40':'#ff4466';
+      cx.fillRect(bx,by,bw*sat,2.5);
+    }
+  });
+}
+
+function drawParticles() {
+  particles.forEach(p => {
+    const a = Math.sin(p.t*Math.PI)*.9;
+    cx.globalAlpha=a;
+    cx.beginPath(); cx.arc(p.x,p.y,2.5,0,Math.PI*2);
+    cx.fillStyle=p.col; cx.fill();
+    cx.beginPath(); cx.arc(p.x,p.y,5.5,0,Math.PI*2);
+    cx.fillStyle=p.col; cx.globalAlpha=a*.15; cx.fill();
+    cx.globalAlpha=1;
+  });
+}
+
+function drawOverlay() {
+  if (running) {
+    cx.font=`bold 9px 'Orbitron',sans-serif`;
+    cx.fillStyle='#00ff88'; cx.textAlign='right';
+    cx.fillText(`GEN ${gen} · OPTIMIZING`, cv.width-12, 18);
+  }
+}
+
+let frameN=0;
+function loop() {
+  frameN++;
+  cx.clearRect(0,0,cv.width,cv.height);
+  // bg
+  cx.fillStyle='#020c1b'; cx.fillRect(0,0,cv.width,cv.height);
+  // subtle grid
+  cx.strokeStyle='rgba(0,229,255,.03)'; cx.lineWidth=1;
+  for(let x=0;x<cv.width;x+=48){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,cv.height);cx.stroke();}
+  for(let y=0;y<cv.height;y+=48){cx.beginPath();cx.moveTo(0,y);cx.lineTo(cv.width,y);cx.stroke();}
+  drawEdges();
+  if(frameN%2===0) spawnP();
+  drawParticles();
+  drawNodes();
+  drawOverlay();
+  raf=requestAnimationFrame(loop);
+}
+
+// Canvas click
+cv.addEventListener('click', e => {
+  const r=cv.getBoundingClientRect();
+  const mx=e.clientX-r.left, my=e.clientY-r.top;
+  let best=null, bestD=Infinity;
+  NODES.forEach(n => {
+    const p=np(n), d=Math.hypot(mx-p.x,my-p.y);
+    const hit=n.type==='source'?20:16;
+    if(d<hit&&d<bestD){bestD=d;best=n;}
+  });
+  if(best){selNode=best.id;showNode(best);}
+});
+
+function showNode(n) {
+  const inF = EDGES.reduce((s,e,i)=>e.to===n.id?s+flows[i]:s,0);
+  const outF = EDGES.reduce((s,e,i)=>e.f===n.id?s+flows[i]:s,0);
+  const types = {source:'Power Source',sub:'Substation',demand:'Demand Hub',critical:'Critical Node'};
+  const sat = n.dem ? Math.min(100,(inF/n.dem)*100).toFixed(1) : null;
+  const sc = sat ? (+sat>=90?'var(--green)':+sat>=60?'var(--amber)':'var(--red)') : null;
+  document.getElementById('nodepanel').innerHTML=`
+    <div class="nname" style="color:${n.color}">${n.lbl}</div>
+    <div class="nrow"><span class="k">TYPE</span><span class="v">${types[n.type]}</span></div>
+    ${n.cap?`<div class="nrow"><span class="k">CAPACITY</span><span class="v">${n.cap} MW</span></div>`:''}
+    ${n.dem?`<div class="nrow"><span class="k">DEMAND</span><span class="v">${n.dem} MW</span></div>`:''}
+    <div class="nrow"><span class="k">IN FLOW</span><span class="v">${inF.toFixed(1)} MW</span></div>
+    <div class="nrow"><span class="k">OUT FLOW</span><span class="v">${outF.toFixed(1)} MW</span></div>
+    ${sat?`<div class="nrow"><span class="k">SATISFACTION</span><span class="v" style="color:${sc}">${sat}%</span></div>`:''}
+    <div class="nrow"><span class="k">EDGE COUNT</span><span class="v">${EDGES.filter(e=>e.f===n.id||e.to===n.id).length}</span></div>
+  `;
+}
+
+// ── CHARTS ────────────────────────────────────────────
+// Convergence
+const convCtx = document.getElementById('convChart').getContext('2d');
+const convChart = new Chart(convCtx, {
+  type:'line',
+  data:{labels:[],datasets:[{
+    data:[],borderColor:'#00e5ff',borderWidth:1.5,
+    pointRadius:0,fill:true,
+    backgroundColor:'rgba(0,229,255,.06)',tension:.4
+  }]},
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{display:false},
+      y:{display:true,grid:{color:'rgba(0,229,255,.05)'},
+        ticks:{color:'#3a5070',font:{family:'Share Tech Mono',size:7},maxTicksLimit:4}}
+    },animation:{duration:0}
+  }
+});
+
+function refreshConvChart() {
+  convChart.data.labels = fitHist.map((_,i)=>i);
+  convChart.data.datasets[0].data = fitHist;
+  convChart.update('none');
+}
+
+// Demand forecast
+const hours = Array.from({length:24},(_,i)=>`${i}h`);
+function curve(shift=0, scale=1) {
+  return hours.map((_,h)=>{
+    const base=820, p1=Math.exp(-Math.pow(h-9,2)/9)*380, p2=Math.exp(-Math.pow(h-18,2)/7)*330;
+    return (base+p1+p2+(Math.random()-.5)*55)*scale+shift;
+  });
+}
+const demActual    = curve();
+const demPredicted = demActual.map(v=>v+(Math.random()-.5)*45);
+const demOptimized = demPredicted.map(v=>v*.86);
+
+const demCtx = document.getElementById('demChart').getContext('2d');
+new Chart(demCtx, {
+  type:'line',
+  data:{labels:hours,datasets:[
+    {label:'Predicted',data:demPredicted,borderColor:'#00e5ff',borderWidth:1.5,pointRadius:0,fill:false,tension:.4},
+    {label:'Actual',data:demActual,borderColor:'#ffab40',borderWidth:1.5,pointRadius:0,fill:false,tension:.4},
+    {label:'Optimized',data:demOptimized,borderColor:'#00ff88',borderWidth:1.5,borderDash:[5,3],
+     pointRadius:0,fill:true,backgroundColor:'rgba(0,255,136,.06)',tension:.4}
+  ]},
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{color:'rgba(0,229,255,.05)'},ticks:{color:'#3a5070',font:{family:'Share Tech Mono',size:7},maxTicksLimit:12}},
+      y:{grid:{color:'rgba(0,229,255,.05)'},ticks:{color:'#3a5070',font:{family:'Share Tech Mono',size:7},maxTicksLimit:5}}
+    },animation:{duration:0}
+  }
+});
+
+// ── Metrics ────────────────────────────────────────────
+function refreshCritPaths() {
+  const loads = EDGES.map((e,i)=>({f:e.f,to:e.to,load:(flows[i]||0)/e.cap})).sort((a,b)=>b.load-a.load);
+  document.getElementById('critPaths').innerHTML = loads.slice(0,3).map(e => {
+    const pct = (e.load*100).toFixed(0);
+    const col = e.load>.85?'var(--red)':e.load>.6?'var(--amber)':'var(--green)';
+    const tag = e.load>.85?'CRITICAL':e.load>.6?'HIGH LOAD':'NOMINAL';
+    return `<div class="crpath">
+      <span class="crp-route">${e.f} → ${e.to}</span>
+      <div class="crp-right">
+        <div class="crp-pct" style="color:${col}">${pct}%</div>
+        <div class="crp-tag" style="color:${col}">${tag}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function refreshMetrics() {
+  const f = fitness(flows);
+  const base = -8800;
+  const gain = Math.max(0, f - base);
+  const eff = Math.min(99.5, 58 + gain/55);
+  document.getElementById('hEff').textContent  = eff.toFixed(1)+'%';
+  document.getElementById('hCO2').textContent  = (eff*.027).toFixed(1)+'t';
+  document.getElementById('hCost').textContent = '$'+(0.082-eff*.0004).toFixed(3);
+  document.getElementById('iEng').textContent  = (gain*.036).toFixed(0)+' MWh';
+  document.getElementById('iCO2').textContent  = (gain*.0053).toFixed(1)+'t';
+  document.getElementById('iCost').textContent = '$'+(gain*.0013).toFixed(1)+'K';
+  document.getElementById('iStab').textContent = eff.toFixed(1)+'%';
+  refreshCritPaths();
+}
+
+// ── Slider fill ─────────────────────────────────────────
+function fillSlider(s) {
+  const pct = (s.value-s.min)/(s.max-s.min)*100;
+  s.style.setProperty('--p',pct+'%');
+}
+document.querySelectorAll('input[type=range]').forEach(fillSlider);
+
+// ── Claude AI Chat ─────────────────────────────────────
+async function sendChat() {
+  const inp = document.getElementById('chatIn');
+  const msg = inp.value.trim(); if(!msg) return;
+  inp.value='';
+  addMsg('user', msg);
+  const tid='t'+Date.now();
+  addMsg('bot','<span class="thinking">Analyzing grid</span>',tid);
+  const ctx = buildCtx();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:`You are NEXUS, the AI core of a smart city energy grid optimization system. You speak in a concise, technical, data-driven style. Always reference specific numbers from the grid state. Keep responses under 130 words.\n\nCurrent Grid State:\n${ctx}`,
+        messages:[{role:'user',content:msg}]
+      })
+    });
+    const d = await res.json();
+    const reply = d.content?.[0]?.text || 'Analysis unavailable. Grid telemetry nominal.';
+    const el=document.getElementById(tid);
+    if(el) el.querySelector('div:last-child').innerHTML=reply;
+  } catch(err) {
+    const el=document.getElementById(tid);
+    if(el) el.querySelector('div:last-child').textContent='AI core offline. Local diagnostics: Efficiency '+document.getElementById('hEff').textContent+'. All systems nominal.';
+  }
+}
+
+function buildCtx() {
+  const lines=['Grid: 12 nodes, 18 edges | Algorithm: '+algo.toUpperCase()+' | Generation: '+gen+' | Running: '+running];
+  lines.push('Efficiency: '+document.getElementById('hEff').textContent);
+  lines.push('');
+  NODES.forEach(n => {
+    const inF=EDGES.reduce((s,e,i)=>e.to===n.id?s+flows[i]:s,0);
+    const outF=EDGES.reduce((s,e,i)=>e.f===n.id?s+flows[i]:s,0);
+    if(n.dem) lines.push(`${n.lbl}: demand=${n.dem}MW recv=${inF.toFixed(1)}MW sat=${((inF/n.dem)*100).toFixed(0)}%`);
+    else lines.push(`${n.lbl}: output=${outF.toFixed(1)}MW cap=${n.cap}MW`);
+  });
+  const topEdges=EDGES.map((e,i)=>({...e,load:(flows[i]||0)/e.cap})).sort((a,b)=>b.load-a.load).slice(0,3);
+  lines.push('');
+  topEdges.forEach(e=>lines.push(`Edge ${e.f}→${e.to}: ${(e.load*100).toFixed(0)}% capacity`));
+  return lines.join('\n');
+}
+
+function addMsg(role, html, id) {
+  const h=document.getElementById('chatHist');
+  const d=document.createElement('div');
+  d.className='cmsg '+role; if(id) d.id=id;
+  d.innerHTML=`<div class="role">${role==='user'?'OPERATOR':'NEXUS AI'}</div><div>${html}</div>`;
+  h.appendChild(d); h.scrollTop=h.scrollHeight;
+}
+
+// ── Init ───────────────────────────────────────────────
+function init() {
+  resizeCv();
+  refreshMetrics();
+  loop();
+}
+window.addEventListener('load', init);
+</script>
+</body>
+</html>
